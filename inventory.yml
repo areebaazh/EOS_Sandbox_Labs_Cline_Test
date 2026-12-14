@@ -1,0 +1,40 @@
+all:
+  children:
+    spines:
+      hosts:
+        A-SPINE1:
+          ansible_host: 172.100.100.10
+        A-SPINE2:
+          ansible_host: 172.100.100.11
+        B-SPINE1:
+          ansible_host: 172.100.100.20
+        B-SPINE2:
+          ansible_host: 172.100.100.21
+    leaves:
+      hosts:
+        A-LEAF1:
+          ansible_host: 172.100.100.13
+        A-LEAF2:
+          ansible_host: 172.100.100.14
+        A-LEAF3:
+          ansible_host: 172.100.100.15
+        A-LEAF4:
+          ansible_host: 172.100.100.16
+        B-LEAF1:
+          ansible_host: 172.100.100.23
+        B-LEAF2:
+          ansible_host: 172.100.100.24
+        B-LEAF3:
+          ansible_host: 172.100.100.25
+        B-LEAF4:
+          ansible_host: 172.100.100.26
+  vars:
+    ansible_user: admin
+    ansible_network_os: eos
+    ansible_connection: httpapi
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: false
+    ansible_httpapi_port: 443
+    mcp_password_env: EOS_MCP_PASSWORD
+
+

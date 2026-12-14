@@ -1,0 +1,85 @@
+---
+########################################################
+# Port Profiles                                        #
+########################################################
+port_profiles:
+  - profile: PP-BLUE-MLAG
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 10
+    port_channel:
+      mode: active
+
+  - profile: PP-GREEN-SINGLE-HOMED
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 20
+
+  - profile: PP-ORANGE-MLAG
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 30
+    port_channel:
+      mode: active
+
+  - profile: PP-ORANGE-SINGLE-HOMED
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 30
+
+  - profile: PP-PURPLE-MLAG
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 40
+    port_channel:
+      mode: active
+
+  - profile: PP-PURPLE-SINGLE-HOMED
+    mode: access
+    spanning_tree_portfast: edge
+    spanning_tree_bpduguard: true
+    vlans: 40
+
+########################################################
+# End hosts                                            #
+########################################################
+servers:
+  - name: HostB1
+    adapters:
+      - endpoint_ports: [eth1, eth2]
+        switch_ports: [Ethernet7, Ethernet7]
+        switches: [B-LEAF1, B-LEAF2]
+        profile: PP-BLUE-MLAG
+
+  - name: HostB2
+    adapters:
+      - endpoint_ports: [eth1, eth2]
+        switch_ports: [Ethernet8, Ethernet8]
+        switches: [B-LEAF1, B-LEAF2]
+        profile: PP-PURPLE-MLAG
+
+  - name: HostB3
+    adapters:
+      - endpoint_ports: [eth1]
+        switch_ports: [Ethernet7]
+        switches: [B-LEAF3]
+        profile: PP-GREEN-SINGLE-HOMED
+
+  - name: HostB4
+    adapters:
+      - endpoint_ports: [eth1, eth2]
+        switch_ports: [Ethernet8, Ethernet8]
+        switches: [B-LEAF3, B-LEAF4]
+        profile: PP-BLUE-MLAG
+
+  - name: HostB5
+    adapters:
+      - endpoint_ports: [eth1]
+        switch_ports: [Ethernet7]
+        switches: [B-LEAF4]
+        profile: PP-PURPLE-SINGLE-HOMED

@@ -1,0 +1,57 @@
+---
+all:
+  children:
+######################
+# FABRIC A
+######################
+    FABRIC_A:
+      children:
+        FABRIC_A_SPINES:
+          vars:
+            type: l3spine
+          hosts:
+            A-SPINE1:
+            A-SPINE2:
+        FABRIC_A_LEAFS:
+          vars:
+            type: l2leaf
+          hosts:
+            A-LEAF1:
+            A-LEAF2:
+            A-LEAF3:
+            A-LEAF4:
+    FABRIC_A_ENDPOINTS:
+      children:
+        FABRIC_A_LEAFS:
+        FABRIC_A_SPINES:
+    FABRIC_A_SERVICES:
+      children:
+        FABRIC_A_LEAFS:
+        FABRIC_A_SPINES:
+######################
+# FABRIC B
+######################
+    FABRIC_B:
+      children:
+        FABRIC_B_SPINES:
+          vars:
+            type: l3spine
+          hosts:
+            B-SPINE1:
+            B-SPINE2:
+        FABRIC_B_LEAFS:
+          vars:
+            type: l2leaf
+          hosts:
+            B-LEAF1:
+            B-LEAF2:
+            B-LEAF3:
+            B-LEAF4:
+        FABRIC_B_ENDPOINTS:
+          children:
+            FABRIC_B_LEAFS:
+            FABRIC_B_SPINES:
+        FABRIC_B_SERVICES:
+          children:
+            FABRIC_B_LEAFS:
+            FABRIC_B_SPINES:
