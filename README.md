@@ -308,6 +308,11 @@ cd /sandbox && claude
 * Claude Code doesn’t automatically bypass the login screen on Sandbox which cannot be completed per corporate policy: https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
 
 ---
+### Sandbox Labs Network & AI Proxy Policy
+* **No Internal AI Proxy Access:** Sandbox Labs containers sit outside Arista's corporate network and cannot reach ```ai-proxy.infra.corp.arista.io```.
+* **Personal Accounts & Public Topologies Only:** Agents executed inside Sandbox Labs (such as Cline configured with a personal Google AI Studio API key) connect directly to public LLM endpoints. Per Arista AI usage guidelines, **do not feed internal specs or proprietary data** into agents running inside Sandbox Labs. Always restrict Sandbox agent sessions to public lab topologies (`techlib-mlag-fabric`) and standard EOS telemetry.
+* **Using Corporate-Proxied Claude Code (`lclaude`):** Use `lclaude` on a corporate-connected macOS host when working with internal tooling or corporate-proxied models.
+---
 
 ## Troubleshooting Non-EOS edge devices using switch telemetry.
 Although ```@aristanetworks/eos-mcp-server``` only connects directly to Arista EOS switches, AI agents can still be deployed to audit and troubleshoot non-EOS edge devices (such as Arista Wi-Fi APs, SD-WAN Velocloud edge devices, or cameras). Queries directed to hosts with edge connections can provide detailed information such as identification, connected ports, VLAN configuration, PoE negotiation reports, and network addresses. 
