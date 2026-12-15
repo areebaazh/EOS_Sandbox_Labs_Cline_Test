@@ -1,38 +1,39 @@
 # EOS MCP in Sandbox Labs 
 
-Objective: Test Arista's EOS MCP server and document it's usability through various AI agents. 
+**Objective:** Evaluate Arista's EOS Model Context Protocol (MCP) server (`@aristanetworks/eos-mcp-server`) across physical hardware and virtualized cEOS topologies, and document its compatibility and setup across multiple AI coding agents.
 
-## Description
+---
 
-MCP (Model Context Protocol) is an open standard that connects AI applications (Claude, ChatGPT, etc) to external data sources using a standardized framework. The EOS MCP Server is an open-source, read-only tool that connects AI agents to Arista EOS network devices. 
+## Overview
+
+**Model Context Protocol (MCP)** is an open standard that connects AI applications (Claude, ChatGPT, etc) to external data sources using a standardized framework. The **Arista EOS MCP Server** is an open-source, read-only tool that connects AI agents to Arista EOS network devices. 
 
 Note that the EOS MCP server does not make any configuration changes or decisions. It is a read-only software.
 
-Note that the EOS MCP server only applies to devices that natively use EOS as their primary OS. Consequently, Arista Access Points and SD-WAN hardware are unable to utilize this software. 
+### Operational Boundaries
+* **Read-Only:** The EOS MCP server only executes `show`, `ping`, `traceroute`, and read-only commands. It cannot modify switch configurations, reboot devices, or push changes.
+* **EOS-Only:** Only devices running **Arista EOS** natively can be added to the MCP inventory. Non-EOS hardware such as Arista Wi-Fi Access Points or SD-WAN appliances cannot be queried directly, though connected APs can still be inspected indirectly.
+* **Host Placement:** While data center and modular Arista switches (e.g., 7050X3/X4, 7280R3, 7500R3) include SSDs and native containers directly on EOS, compact switches like the **710XP-12** lack local container resources and require running the MCP server externally on a jump host or laptop.
 
 --- insert sandbox labs introduction ----
 
+---
 
-### Dependencies
+## Dependencies
 
-The EOS MCP server requires the following: 
 * Node.js 24+
 * Arista EOS devices reachable via eAPI over HTTPS
 * EOS 4.20 or later 
 * Inventory in one of the supported YAML formats
+* AI Agent: Claude Code, Codex CLI, Cline, etc.
 
-Additionally, access to an AI agent of the user's choice is also required. 
+---
 
+## Testing on a Physical Arista 710XP-12
 
-### Testing the EOS MCP Server
+Because the Arista 710XP-12 does not provide a local container runtime, the MCP server runs on a macOS host and communicates with the switch over HTTPS eAPI.
 
-I initially tested the EOS MCP server on a 710XP-12 switch. Because the switch is without the resources of container environment necessary to host an AI MCP server directly on the switch OS, I am running the MCP server on my MAC. This approach requires enablement of eAPI to allow for connection.
-
-
-Arista data center and modular switches with sufficient CPU, RAM, and SSD storage natively run a Linux kernel with container hosting built directly into the EOS, allowing you to run the EOS MCP server on the switch itself. However, for this test, the MCP server is run on my device's terminal.
-
-
-#### 1. Enable eAPI on 710XP 
+### 1. Enable HTTPS eAPI on 710XP 
 ```
 management api http-commands
 no shutdown
@@ -48,8 +49,8 @@ wri mem
 Note: The Arista 710XP is running in default vrf which needs to be added to the http configurations. 
 
 
-#### 2. Create inventory file on host machine 
-In your host terminal create a dedicated directory to keep the MCP setup isolated and easily accessible.
+### 2. Create project directory and inventory file. 
+Create a dedicated directory to keep the MCP setup isolated and easily accessible on your MAC.
 ```
 mkdir ~/arista-mcp-test
 ```
@@ -70,20 +71,21 @@ all:
     ansible_httpapi_validate_certs: false
     mcp_password_env: EOS_MCP_PASSWORD
 ```
-Note: Use variables for per-host or per-group passwords in the .yaml file and pass them in the MCP sever config file (.json or .toml).
+Note: If managing multiple switches with different passwords, define per-host or per-group variables and pass them inside your MCP configuration file.
 
 Provide device authentication credentials
 ```
 export EOS_MCP_PASSWORD='switch_password'
 ```
 
-#### 4. Confirm the MCP server can run on your system before connecting an AI agent. 
+### 3. Confirm the MCP server can run on your system before connecting an AI agent. 
 ```
 npx -y @aristanetworks/eos-mcp-server serve --inventory ./inventory.yml
 ```
 Note: npx -y downloads the server package into a temporary cache and runs. This code should give no errors. 
 
-#### 5. Create a JSON file that Claude code can read
+### 4. Configure Claude Code
+Create a ```.mcp.json``` file in ```~/arista-mcp-test```
 ```
 cat << 'EOF' > ~/arista-mcp-test/.mcp.json
 {
@@ -107,7 +109,7 @@ cat << 'EOF' > ~/arista-mcp-test/.mcp.json
 EOF
 ```
 
-#### 6. Attach MCP Server to AI agent 
+### 5. Launch Claude Code 
 
 Download Claude code using Arista's installation method. https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
 
@@ -116,10 +118,195 @@ Start Claude code within the arista-mcp-test directory
 cd ~/arista-mcp-test && lclaude
 ```
 
-#### 7. Query! 
+### 6. Query! 
+**Prompt:** Check LLDP neighbors on my 710XP-12 to find the connected Wi-Fi AP, then show me its port speed, PoE power draw, VLAN assignment, and ping its management IP from the switch./
+
+Results:
+* Discovered Arista AP C-460 on Et11 via LLDP.
+* Identified PoE allocation discrepancy via LLDP.
+*  Verified ICMP reachability from switch to AP using ```eos_ping```/
+
+## Testing in Arista Sandbox Labs
+**Arista Sandbox Labs** provides browser-based, containerized virtual network environments (cEOS-lab) accessible via an integrated VS Code web terminal. 
+For this test, the techlib-mlag-fabric topology from Tech Library Labs was deployed, consisting of 4 spines, 8 leaves, and 2 hosts interconnected via spine-leaf uplinks and MLAG peer-links.
+
+### 1. Enable eAPI on ALL cEOS containters 
+```
+for node in A-SPINE1 A-SPINE2 B-SPINE1 B-SPINE2 A-LEAF1 A-LEAF2 A-LEAF3 A-LEAF4 B-LEAF1 B-LEAF2 B-LEAF3 B-LEAF4; do
+  echo "Configuring $node..."
+  docker exec -i "$node" Cli -p 15 -c "
+configure terminal
+management api http-commands
+   protocol https
+   no shutdown
+   vrf MGMT
+      no shutdown
+write memory"
+done
+```
+
+### 2. Create inventory file in Sandbox
+Map cEOS IPs into spines and leaves groups:
+```
+all:
+  children:
+    spines:
+      hosts:
+        A-SPINE1:
+          ansible_host: 172.100.100.10
+        A-SPINE2:
+          ansible_host: 172.100.100.11
+        B-SPINE1:
+          ansible_host: 172.100.100.20
+        B-SPINE2:
+          ansible_host: 172.100.100.21
+    leaves:
+      hosts:
+        A-LEAF1:
+          ansible_host: 172.100.100.13
+        A-LEAF2:
+          ansible_host: 172.100.100.14
+        A-LEAF3:
+          ansible_host: 172.100.100.15
+        A-LEAF4:
+          ansible_host: 172.100.100.16
+        B-LEAF1:
+          ansible_host: 172.100.100.23
+        B-LEAF2:
+          ansible_host: 172.100.100.24
+        B-LEAF3:
+          ansible_host: 172.100.100.25
+        B-LEAF4:
+          ansible_host: 172.100.100.26
+  vars:
+    ansible_user: admin
+    ansible_network_os: eos
+    ansible_connection: httpapi
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: false
+    ansible_httpapi_port: 443
+    mcp_password_env: EOS_MCP_PASSWORD
+```
+
+### 3. Install Node.js and Test eAPI connectivity
+
+Node.js is not pre-installed in the Sandbox Labs container. Install Node.js 20.x.
+```
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt-get install -y nodejs
+```
+
+Verify eAPI reachability across both device groups:
+```
+export EOS_MCP_PASSWORD='admin'
+npx -y @aristanetworks/eos-mcp-server@next probe --inventory ./inventory.yml --target spinesnpx -y @aristanetworks/eos-mcp-server@next probe --inventory ./inventory.yml --target leaves
+```
+
+### 4. Connect the EOS MCP Server to an AI agent (Cline)
+Because Sandbox Labs sits on an isolated lab network without access to internal .corp.arista.io LLM gateways, **Cline** was configured using a public Google AI Studio (Gemini) API key:/
+
+1. Install Cline extension inside VS Code window
+2. Open Cline Settings > API Configuration
+   * API Provider: Google Gemini
+   * Gemini model: gemini-3.8-flash
+   * Gemini API Key: <public_API_key>/
+3. Navigate to MCP Servers > Configure > Edit MCP Settings and replace the JSON config with:
+```
+{
+  "mcpServers": {
+    "eos": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@aristanetworks/eos-mcp-server@next",
+        "serve",
+        "--inventory",
+        "/sandbox/inventory.yml"
+      ],
+      "env": {
+        "EOS_MCP_PASSWORD": "admin"
+      }
+    }
+  }
+}
+```
+
+#### 5. Query! 
 
 
-## EOS MCP Server in Sandbox Labs
-After confirming that the EOS MCP 
+## Problems 
+Sandbox Labs containers run on an isolated network with public internet access (for npm, GitHub, and public LLM APIs) but no corporate DNS or internal .corp.arista.io routing.
+* Solution: Use public package registries (npm) and public LLM API endpoints (such as Google AI Studio via Cline)
+
+### Codex CLI in Sandbox Labs
+
+I was unable to install Codex using Arista's approach and therefore installed the public Codex CLI via npm. 
+```
+sudo npm install -g @openai/codex
+```
+
+Added @aristanetworks/eos-mcp-server to ~/.codex/config.toml
+```
+codex mcp add eos --env EOS_MCP_PASSWORD=admin -- npx -y @aristanetworks/eos-mcp-server@next serve --inventory /sandbox/inventory.yml
+```
+
+Launch codex
+```
+cd /sandbox && codex
+```
+
+In Codex:
+  Use a custom provider or gateway
+  Provider / Gateway Name: Arista AI Proxy
+  Base URL: https://ai-proxy.infra.corp.arista.io/v1
+  API Key: Paste your Personal API Key from https://aikeys.infra.corp.arista.io/
+
+Inside Codex, type /mcp to confirm eos is active./
+
+#### Issues Encountered:
+* Requests to ai-proxy.infra.corp.arista.io timed out/failed due to Sandbox network isolation.
+* Although /mcp verbose confirmed all 10 EOS tools (eos_list_inventory, eos_run_show, eos_get_facts, etc.) were discovered, Codex marked the stdio server failed. Changed timeout time in toml file, but connection still failed.
+
+### 8. Claude Code in Sandbox Labs
+
+Install Claude Code globally via npm
+```
+sudo npm install -g @anthropic-ai/claude-code
+```
+
+Add @aristanetworks/eos-mcp-server to .mcp.json
+```
+cat << 'EOF' > /sandbox/.mcp.json
+{
+  "mcpServers": {
+    "eos": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@aristanetworks/eos-mcp-server@next",
+        "serve",
+        "--inventory",
+        "/sandbox/inventory.yml"
+      ],
+      "env": {
+        "EOS_MCP_PASSWORD": "admin"
+      }
+    }
+  }
+}
+EOF
+```
+
+Launch Claude Code
+```
+cd /sandbox && claude
+```
+
+#### Issues Encountered: 
+* Claude Code doesn’t automatically bypass the login screen on Sandbox which cannot be completed per corporate policy: https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
+
+
+
+
 
 
