@@ -119,12 +119,12 @@ cd ~/arista-mcp-test && lclaude
 ```
 
 ### 6. Query! 
-**Prompt:** Check LLDP neighbors on my 710XP-12 to find the connected Wi-Fi AP, then show me its port speed, PoE power draw, VLAN assignment, and ping its management IP from the switch./
+**Prompt:** Check LLDP neighbors on my 710XP-12 to find the connected Wi-Fi AP, then show me its port speed, PoE power draw, VLAN assignment, and ping its management IP from the switch.
 
 Results:
 * Discovered Arista AP C-460 on Et11 via LLDP.
 * Identified PoE allocation discrepancy via LLDP.
-*  Verified ICMP reachability from switch to AP using ```eos_ping```/
+*  Verified ICMP reachability from switch to AP using ```eos_ping```
 
 ## Testing in Arista Sandbox Labs
 **Arista Sandbox Labs** provides browser-based, containerized virtual network environments (cEOS-lab) accessible via an integrated VS Code web terminal. 
