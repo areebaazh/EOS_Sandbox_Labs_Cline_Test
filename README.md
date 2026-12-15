@@ -126,6 +126,8 @@ Results:
 * Identified PoE allocation discrepancy via LLDP.
 *  Verified ICMP reachability from switch to AP using ```eos_ping```
 
+---
+
 ## Testing in Arista Sandbox Labs
 **Arista Sandbox Labs** provides browser-based, containerized virtual network environments (cEOS-lab) accessible via an integrated VS Code web terminal. 
 For this test, the techlib-mlag-fabric topology from Tech Library Labs was deployed, consisting of 4 spines, 8 leaves, and 2 hosts interconnected via spine-leaf uplinks and MLAG peer-links.
