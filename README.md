@@ -8,69 +8,118 @@ MCP (Model Context Protocol) is an open standard that connects AI applications (
 
 Note that the EOS MCP server does not make any configuration changes or decisions. It is a read-only software.
 
-Arista has a robust management and AI ecosystem as seen below. 
+Note that the EOS MCP server only applies to devices that natively use EOS as their primary OS. Consequently, Arista Access Points and SD-WAN hardware are unable to utilize this software. 
 
-| Tool | Role | Target | Write/Change Capabilities |
-| --- | --- | --- |
-| EOS MCP Server | Diagnostic bridge for 3rd party AI agents | Directly on switch eAPI over HTTPS | Read-Only |
-| Arista AVD | Infrastructure as code automation | Git repositories, YAML models, Jinja2 templates | Write (generates and pushes configs) |
-| Ask AVA | Native AIOps assistant inside CV web interface | CV NetDL telemetry, events, metrics | Read & Diagnostic (queries CV data) |
-| Doc AVA | AI query interface that acts as a product documentation and knowledge assistant | EOS manuals, knowledge base articles, release notes | N/A (Documentation and technical knowledge search) |
-| RFP AVA | AI document generation interface that is specific for pre-sales/compliance | Datasheets, RFCs, RFP response archives | N/A (Presales evaluation) |
-| CloudVision (CVP / NetDL) | Enterprise Network Management and telemetry | Switch-streamed telemetry to NetDL | Read & Write (change control, rollbacks, compliance) |
+--- insert sandbox labs introduction ----
 
-
-## Getting Started
 
 ### Dependencies
 
-* Describe any prerequisites, libraries, OS version, etc., needed before installing program.
-* ex. Windows 10
+The EOS MCP server requires the following: 
+* Node.js 24+
+* Arista EOS devices reachable via eAPI over HTTPS
+* EOS 4.20 or later 
+* Inventory in one of the supported YAML formats
 
-### Installing
+Additionally, access to an AI agent of the user's choice is also required. 
 
-* How/where to download your program
-* Any modifications needed to be made to files/folders
 
-### Executing program
+### Testing the EOS MCP Server
 
-* How to run the program
-* Step-by-step bullets
+I initially tested the EOS MCP server on a 710XP-12 switch. Because the switch is without the resources of container environment necessary to host an AI MCP server directly on the switch OS, I am running the MCP server on my MAC. This approach requires enablement of eAPI to allow for connection.
+
+
+Arista data center and modular switches with sufficient CPU, RAM, and SSD storage natively run a Linux kernel with container hosting built directly into the EOS, allowing you to run the EOS MCP server on the switch itself. However, for this test, the MCP server is run on my device's terminal.
+
+
+#### 1. Enable eAPI on 710XP 
 ```
-code blocks for commands
+management api http-commands
+no shutdown
+
+protocol https
+no shutdown 
+
+vrf default
+no shutdown
+
+wri mem
+```
+Note: The Arista 710XP is running in default vrf which needs to be added to the http configurations. 
+
+
+#### 2. Create inventory file on host machine 
+In your host terminal create a dedicated directory to keep the MCP setup isolated and easily accessible.
+```
+mkdir ~/arista-mcp-test
 ```
 
-## Help
-
-Any advise for common problems or issues.
+Within the arista-mcp-test directory, create a file named inventory.yml that defines target devices, newtwork addresses, and conenction settings.
 ```
-command to run if program contains helper info
+all:
+  children:
+    lab_switches:
+      hosts:
+        switch-01:
+          ansible_host: <switch_IP_address>
+          ansible_user: mcp-agent
+          ansible_network_os: eos
+  vars:
+    ansible_connection: httpapi
+    ansible_httpapi_use_ssl: true
+    ansible_httpapi_validate_certs: false
+    mcp_password_env: EOS_MCP_PASSWORD
+```
+Note: Use variables for per-host or per-group passwords in the .yaml file and pass them in the MCP sever config file (.json or .toml).
+
+Provide device authentication credentials
+```
+export EOS_MCP_PASSWORD='switch_password'
 ```
 
-## Authors
+#### 4. Confirm the MCP server can run on your system before connecting an AI agent. 
+```
+npx -y @aristanetworks/eos-mcp-server serve --inventory ./inventory.yml
+```
+Note: npx -y downloads the server package into a temporary cache and runs. This code should give no errors. 
 
-Contributors names and contact info
+#### 5. Create a JSON file that Claude code can read
+```
+cat << 'EOF' > ~/arista-mcp-test/.mcp.json
+{
+  "mcpServers": {
+    "eos": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@aristanetworks/eos-mcp-server",
+        "serve",
+        "--inventory",
+        "/Users/<username>/arista-mcp-test/inventory.yml"
+      ],
+      "env": {
+        "EOS_MCP_PASSWORD": "<switch password>"
+      }
+    }
+  }
+}
 
-ex. Dominique Pizzie  
-ex. [@DomPizzie](https://twitter.com/dompizzie)
+EOF
+```
 
-## Version History
+#### 6. Attach MCP Server to AI agent 
 
-* 0.2
-    * Various bug fixes and optimizations
-    * See [commit change]() or See [release history]()
-* 0.1
-    * Initial Release
+Download Claude code using Arista's installation method. https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
 
-## License
+Start Claude code within the arista-mcp-test directory
+```
+cd ~/arista-mcp-test && lclaude
+```
 
-This project is licensed under the [NAME HERE] License - see the LICENSE.md file for details
+#### 7. Query! 
 
-## Acknowledgments
 
-Inspiration, code snippets, etc.
-* [awesome-readme](https://github.com/matiassingers/awesome-readme)
-* [PurpleBooth](https://gist.github.com/PurpleBooth/109311bb0361f32d87a2)
-* [dbader](https://github.com/dbader/readme-template)
-* [zenorocha](https://gist.github.com/zenorocha/4526327)
-* [fvcproductions](https://gist.github.com/fvcproductions/1bfc2d4aecb01a834b46)
+## EOS MCP Server in Sandbox Labs
+After confirming that the EOS MCP 
+
+
