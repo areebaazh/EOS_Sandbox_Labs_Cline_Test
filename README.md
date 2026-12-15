@@ -1,10 +1,24 @@
-# Project Title
+# EOS MCP in Sandbox Labs 
 
-Simple overview of use/purpose.
+Objective: Test Arista's EOS MCP server and document it's usability through various AI agents. 
 
 ## Description
 
-An in-depth paragraph about your project and overview of use.
+MCP (Model Context Protocol) is an open standard that connects AI applications (Claude, ChatGPT, etc) to external data sources using a standardized framework. The EOS MCP Server is an open-source, read-only tool that connects AI agents to Arista EOS network devices. 
+
+Note that the EOS MCP server does not make any configuration changes or decisions. It is a read-only software.
+
+Arista has a robust management and AI ecosystem as seen below. 
+
+| Tool | Role | Target | Write/Change Capabilities |
+| --- | --- | --- |
+| EOS MCP Server | Diagnostic bridge for 3rd party AI agents | Directly on switch eAPI over HTTPS | Read-Only |
+| Arista AVD | Infrastructure as code automation | Git repositories, YAML models, Jinja2 templates | Write (generates and pushes configs) |
+| Ask AVA | Native AIOps assistant inside CV web interface | CV NetDL telemetry, events, metrics | Read & Diagnostic (queries CV data) |
+| Doc AVA | AI query interface that acts as a product documentation and knowledge assistant | EOS manuals, knowledge base articles, release notes | N/A (Documentation and technical knowledge search) |
+| RFP AVA | AI document generation interface that is specific for pre-sales/compliance | Datasheets, RFCs, RFP response archives | N/A (Presales evaluation) |
+| CloudVision (CVP / NetDL) | Enterprise Network Management and telemetry | Switch-streamed telemetry to NetDL | Read & Write (change control, rollbacks, compliance) |
+
 
 ## Getting Started
 
