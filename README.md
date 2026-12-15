@@ -308,7 +308,18 @@ cd /sandbox && claude
 * Claude Code doesn’t automatically bypass the login screen on Sandbox which cannot be completed per corporate policy: https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
 
 ---
- 
+
+## Troubleshooting Non-EOS edge devices using switch telemetry.
+Although ```@aristanetworks/eos-mcp-server``` only connects directly to Arista EOS switches, AI agents can still be deployed to audit and troubleshoot non-EOS edge devices (such as Arista Wi-Fi APs, SD-WAN Velocloud edge devices, or cameras). Queries directed to hosts with edge connections can provide detailed information such as identification, connected ports, VLAN configuration, PoE negotiation reports, and network addresses. 
+
+* **LLDP Discovery & PoE Negotiation (```show lldp neighbors detail```)**: Reveals the edge device's model, firmware version, management IP, advertised VLANs, and LLDP-MED PoE requested vs. allocated wattage.
+
+* **Physical Link & VLAN State (```show interfaces status```, ```show interfaces switchport```)**: Identifies link speed/duplex negotiation (e.g., 1 Gbps vs. multi-gigabit) and access/trunk VLAN mismatches.
+
+* **Reachability (```eos_ping```, ```show mac address-table```, ```show ip arp```)**: Verifies MAC learning, ARP resolution, and ICMP latency from the switch directly to the edge device's management IP.
+
+---
+
 ## Useful Prompts
 
 While the EOS MCP server is convenient and user-friendly, it's functionality lies in proper prompting. 
@@ -343,17 +354,6 @@ Note that EOS drops interactive and non-interactive SSH logins into unprivileged
 **Config Drift:** Get the running configurations of A-LEAF1, A-LEAF2, A-LEAF3, and A-LEAF4 and highlight any configuration drift
 
 **Recent Errors:** Check ```eos_show_logging``` across all leaves for any warnings or errors from the last hour and summarize what happened in chronological order.
-
----
-
-## Troubleshooting Non-EOS edge devices using switch telemetry.
-Although ```@aristanetworks/eos-mcp-server``` only connects directly to Arista EOS switches, AI agents can still be deployed to audit and troubleshoot non-EOS edge devices (such as Arista Wi-Fi APs, SD-WAN Velocloud edge devices, or cameras). Queries directed to hosts with edge connections can provide detailed information such as identification, connected ports, VLAN configuration, PoE negotiation reports, and network addresses. 
-
-* **LLDP Discovery & PoE Negotiation (```show lldp neighbors detail```)**: Reveals the edge device's model, firmware version, management IP, advertised VLANs, and LLDP-MED PoE requested vs. allocated wattage.
-
-* **Physical Link & VLAN State (```show interfaces status```, ```show interfaces switchport```)**: Identifies link speed/duplex negotiation (e.g., 1 Gbps vs. multi-gigabit) and access/trunk VLAN mismatches.
-
-* **Reachability (```eos_ping```, ```show mac address-table```, ```show ip arp```)**: Verifies MAC learning, ARP resolution, and ICMP latency from the switch directly to the edge device's management IP.
 
 
 ---
