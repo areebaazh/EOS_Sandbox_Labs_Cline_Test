@@ -305,6 +305,12 @@ cd /sandbox && claude
 #### Issues Encountered: 
 * Claude Code doesn’t automatically bypass the login screen on Sandbox which cannot be completed per corporate policy: https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
 
+## Additional Work
+* Troubleshooting Non-EOS edge devices using switch telemetry.
+    * AP & SD-WAN
+ 
+* Useful prompts guide
+
 
 
 
