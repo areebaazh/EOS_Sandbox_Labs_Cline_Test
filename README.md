@@ -313,6 +313,14 @@ cd /sandbox && claude
 * **Personal Accounts & Public Topologies Only:** Agents executed inside Sandbox Labs (such as Cline configured with a personal Google AI Studio API key) connect directly to public LLM endpoints. Per Arista AI usage guidelines, **do not feed internal specs or proprietary data** into agents running inside Sandbox Labs. Always restrict Sandbox agent sessions to public lab topologies (`techlib-mlag-fabric`) and standard EOS telemetry.
 * **Using Corporate-Proxied Claude Code (`lclaude`):** Use `lclaude` on a corporate-connected macOS host when working with internal tooling or corporate-proxied models.
 ---
+---
+
+### AI-Agent Privilege
+
+Note that EOS drops interactive and non-interactive SSH logins into unprivileged mode unless ```enable``` is typed or ```aaa authorization exec default local``` is configured on the switch user. 
+  Run ```ssh <username>@<device_IP> "show privilege"``` to confirm privilege level.  
+
+*Privilege 1 is the most secure option when granting an AI agent access to switch configurations. However, certain commands, such as ```show poe```, are unable to run without Privilege 15. Always verify information before allowing an AI agent entry to your system.*
 
 ## Troubleshooting Non-EOS edge devices using switch telemetry.
 Although ```@aristanetworks/eos-mcp-server``` only connects directly to Arista EOS switches, AI agents can still be deployed to audit and troubleshoot non-EOS edge devices (such as Arista Wi-Fi APs, SD-WAN Velocloud edge devices, or cameras). Queries directed to hosts with edge connections can provide detailed information such as identification, connected ports, VLAN configuration, PoE negotiation reports, and network addresses. 
@@ -323,14 +331,6 @@ Although ```@aristanetworks/eos-mcp-server``` only connects directly to Arista E
 
 * **Reachability (```eos_ping```, ```show mac address-table```, ```show ip arp```)**: Verifies MAC learning, ARP resolution, and ICMP latency from the switch directly to the edge device's management IP.
 
----
-
-## AI-Agent Privilege
-
-Note that EOS drops interactive and non-interactive SSH logins into unprivileged mode unless ```enable``` is typed or ```aaa authorization exec default local``` is configured on the switch user. 
-  Run ```ssh <username>@<device_IP> "show privilege"``` to confirm privilege level.  
-
-*Privilege 1 is the most secure option when granting an AI agent access to switch configurations. However, certain commands, such as ```show poe```, are unable to run without Privilege 15. Always verify information before allowing an AI agent entry to your system.*
 
 ---
 
