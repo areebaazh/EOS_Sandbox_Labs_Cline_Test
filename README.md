@@ -235,7 +235,7 @@ Because Sandbox Labs sits on an isolated lab network without access to internal 
 #### 5. Query! 
 
 
-## Problems 
+## Connecting Arista's Internal AI Agents to the EOS MCP Server 
 Sandbox Labs containers run on an isolated network with public internet access (for npm, GitHub, and public LLM APIs) but no corporate DNS or internal .corp.arista.io routing.
 * Solution: Use public package registries (npm) and public LLM API endpoints (such as Google AI Studio via Cline)
 
@@ -264,9 +264,6 @@ In Codex:
 
 Inside Codex, type /mcp to confirm eos is active./
 
-#### Issues Encountered:
-* Requests to ai-proxy.infra.corp.arista.io timed out/failed due to Sandbox network isolation.
-* Although /mcp verbose confirmed all 10 EOS tools (eos_list_inventory, eos_run_show, eos_get_facts, etc.) were discovered, Codex marked the stdio server failed. Changed timeout time in toml file, but connection still failed.
 
 ### 8. Claude Code in Sandbox Labs
 
@@ -304,15 +301,12 @@ Launch Claude Code
 cd /sandbox && claude
 ```
 
-#### Issues Encountered: 
-* Claude Code doesn’t automatically bypass the login screen on Sandbox which cannot be completed per corporate policy: https://docs.google.com/document/d/1nX29NRH-olxodnAukWDUSmDjc8Wfo9viEZTRsdn13rI/preview?tab=t.0#heading=h.3e2oixl9iel0
-
 ---
 ### Sandbox Labs Network & AI Proxy Policy
 * **No Internal AI Proxy Access:** Sandbox Labs containers sit outside Arista's corporate network and cannot reach ```ai-proxy.infra.corp.arista.io```.
 * **Personal Accounts & Public Topologies Only:** Agents executed inside Sandbox Labs (such as Cline configured with a personal Google AI Studio API key) connect directly to public LLM endpoints. Per Arista AI usage guidelines, **do not feed internal specs or proprietary data** into agents running inside Sandbox Labs. Always restrict Sandbox agent sessions to public lab topologies (`techlib-mlag-fabric`) and standard EOS telemetry.
 * **Using Corporate-Proxied Claude Code (`lclaude`):** Use `lclaude` on a corporate-connected macOS host when working with internal tooling or corporate-proxied models.
----
+
 ---
 
 ### AI-Agent Privilege
