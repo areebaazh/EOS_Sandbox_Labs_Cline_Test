@@ -303,9 +303,8 @@ cd /sandbox && claude
 
 ---
 ### Sandbox Labs Network & AI Proxy Policy
-* **No Internal AI Proxy Access:** Sandbox Labs containers sit outside Arista's corporate network and cannot reach ```ai-proxy.infra.corp.arista.io```.
-* **Personal Accounts & Public Topologies Only:** Agents executed inside Sandbox Labs (such as Cline configured with a personal Google AI Studio API key) connect directly to public LLM endpoints. Per Arista AI usage guidelines, **do not feed internal specs or proprietary data** into agents running inside Sandbox Labs. Always restrict Sandbox agent sessions to public lab topologies (`techlib-mlag-fabric`) and standard EOS telemetry.
-* **Using Corporate-Proxied Claude Code (`lclaude`):** Use `lclaude` on a corporate-connected macOS host when working with internal tooling or corporate-proxied models.
+* No Internal AI Proxy Access: Sandbox Labs containers sit outside Arista's corporate network and cannot reach ```ai-proxy.infra.corp.arista.io```.
+* Personal Accounts & Public Topologies Only: Agents executed inside Sandbox Labs (such as Cline configured with a personal Google AI Studio API key) connect directly to public LLM endpoints. Per Arista AI usage guidelines, do not feed internal specs or proprietary data into agents running inside Sandbox Labs. Always restrict Sandbox agent sessions to public lab topologies (`techlib-mlag-fabric`) and standard EOS telemetry.
 
 ---
 
